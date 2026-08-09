@@ -710,7 +710,7 @@ if ('serviceWorker' in navigator) {
       window.setTimeout(() => {
         bootSequence.classList.add('hidden');
         document.body.classList.add('ready');
-      }, 3500);
+      }, 4000);
     } else {
       document.body.classList.add('ready');
     }
