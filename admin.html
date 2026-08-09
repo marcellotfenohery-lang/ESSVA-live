@@ -11,130 +11,148 @@
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
-    <header class="topbar admin-topbar">
-      <div class="container topbar-inner">
-        <div class="brand-block">
-          <span class="brand-kicker">ADMINISTRATION</span>
-          <h1>ESSVA <span>Live</span> Admin</h1>
-        </div>
-
-        <nav class="main-nav" aria-label="Navigation admin">
-          <a href="./index.html">Site public</a>
-          <a href="#dashboard">Dashboard</a>
-          <a href="#articles">Articles</a>
-          <a href="#comments">Commentaires</a>
-        </nav>
-
-        <div class="header-actions">
-          <button class="subscribe-btn" type="button" aria-label="Statut admin">
-            <span class="bell-icon" aria-hidden="true">🛡️</span>
-            <span class="subscribe-label">Administrateur</span>
-          </button>
-        </div>
+    <div id="admin-auth" class="admin-auth">
+      <div class="admin-auth-card">
+        <p class="brand-kicker">ACCÈS RÉSERVÉ</p>
+        <h1>ESSVA <span>Live</span></h1>
+        <form id="admin-login-form" class="admin-login-form">
+          <label>
+            Mot de passe
+            <input id="admin-password" type="password" placeholder="Entrez le mot de passe" required />
+          </label>
+          <button type="submit">Se connecter</button>
+        </form>
+        <p id="admin-login-error" class="admin-login-error" hidden>Mot de passe incorrect.</p>
       </div>
-    </header>
+    </div>
 
-    <main class="container admin-page">
-      <section class="admin-hero" id="dashboard">
-        <div>
-          <p class="section-tag">Dashboard</p>
-          <h2>Tableau de bord de publication</h2>
-        </div>
-        <div class="admin-status-box">
-          <span>Accès</span>
-          <strong>Administrateur connecté</strong>
-        </div>
-      </section>
-
-      <section class="admin-panels">
-        <div class="admin-panel-card">
-          <div class="admin-panel-header">
-            <p class="section-tag">Publications</p>
-            <h3>Articles en attente</h3>
+    <div id="admin-app" class="admin-app hidden">
+      <header class="topbar admin-topbar">
+        <div class="container topbar-inner">
+          <div class="brand-block">
+            <span class="brand-kicker">ADMINISTRATION</span>
+            <h1>ESSVA <span>Live</span> Admin</h1>
           </div>
-          <div id="admin-pending-articles" class="pending-articles-list visible"></div>
-        </div>
 
-        <div class="admin-panel-card" id="articles">
-          <div class="admin-panel-header">
-            <p class="section-tag">Édition</p>
-            <h3>Publier un article</h3>
+          <nav class="main-nav" aria-label="Navigation admin">
+            <a href="./index.html">Site public</a>
+            <a href="#dashboard">Dashboard</a>
+            <a href="#articles">Articles</a>
+            <a href="#comments">Commentaires</a>
+          </nav>
+
+          <div class="header-actions">
+            <button class="subscribe-btn" type="button" aria-label="Statut admin">
+              <span class="bell-icon" aria-hidden="true">🛡️</span>
+              <span class="subscribe-label">Administrateur</span>
+            </button>
+            <button id="admin-logout-btn" class="logout-btn" type="button">Déconnexion</button>
           </div>
-          <form id="admin-article-form" class="public-article-form">
-            <div class="admin-form-grid">
-              <label>
-                Nom de la personne
-                <input type="text" name="authorName" placeholder="Votre nom" required />
-              </label>
-              <label>
-                Type
-                <input type="text" name="articleType" placeholder="Ex : Politique, Culture" required />
-              </label>
-              <label>
-                Date
-                <input type="text" name="articleDate" placeholder="Ex : 8 août 2026" required />
-              </label>
-              <label class="full-width">
-                Image ou URL
-                <input type="url" name="articleImage" placeholder="https://..." required />
-              </label>
-              <label class="full-width">
-                Titre
-                <input type="text" name="articleTitle" placeholder="Titre de l’article" required />
-              </label>
-              <label class="full-width">
-                Description
-                <textarea name="articleDescription" rows="3" placeholder="Écrivez la description ici..." required></textarea>
-              </label>
-            </div>
-            <button type="submit">Publier immédiatement</button>
-          </form>
         </div>
-      </section>
+      </header>
 
-      <section class="comments-section" id="comments">
-        <div class="comments-header">
+      <main class="container admin-page">
+        <section class="admin-hero" id="dashboard">
           <div>
-            <p class="section-tag">Modération</p>
-            <h2>Commentaires</h2>
+            <p class="section-tag">Dashboard</p>
+            <h2>Tableau de bord de publication</h2>
           </div>
-        </div>
+          <div class="admin-status-box">
+            <span>Accès</span>
+            <strong>Administrateur connecté</strong>
+          </div>
+        </section>
 
-        <div class="admin-stats" aria-label="Statistiques d’administration">
-          <div class="stat-box">
-            <span>Abonnés</span>
-            <strong data-stat="followers">2,4M</strong>
+        <section class="admin-panels">
+          <div class="admin-panel-card">
+            <div class="admin-panel-header">
+              <p class="section-tag">Publications</p>
+              <h3>Articles en attente</h3>
+            </div>
+            <div id="admin-pending-articles" class="pending-articles-list visible"></div>
           </div>
-          <div class="stat-box">
-            <span>Commentaires</span>
-            <strong data-stat="comments">8,6M</strong>
-          </div>
-          <div class="stat-box">
-            <span>Vues</span>
-            <strong data-stat="views">96M</strong>
-          </div>
-          <div class="stat-box accent">
-            <span>Admin</span>
-            <strong>Connecté</strong>
-          </div>
-        </div>
 
-        <div id="admin-comment-list" class="comment-list" aria-live="polite"></div>
-      </section>
-    </main>
+          <div class="admin-panel-card" id="articles">
+            <div class="admin-panel-header">
+              <p class="section-tag">Édition</p>
+              <h3>Publier un article</h3>
+            </div>
+            <form id="admin-article-form" class="public-article-form">
+              <div class="admin-form-grid">
+                <label>
+                  Nom de la personne
+                  <input type="text" name="authorName" placeholder="Votre nom" required />
+                </label>
+                <label>
+                  Type
+                  <input type="text" name="articleType" placeholder="Ex : Politique, Culture" required />
+                </label>
+                <label>
+                  Date
+                  <input type="text" name="articleDate" placeholder="Ex : 8 août 2026" required />
+                </label>
+                <label class="full-width">
+                  Ajouter une photo
+                  <input type="file" name="articleImage" accept="image/*" capture="environment" required />
+                </label>
+                <label class="full-width">
+                  Titre
+                  <input type="text" name="articleTitle" placeholder="Titre de l’article" required />
+                </label>
+                <label class="full-width">
+                  Description
+                  <textarea name="articleDescription" rows="3" placeholder="Écrivez la description ici..." required></textarea>
+                </label>
+              </div>
+              <button type="submit">Publier immédiatement</button>
+            </form>
+          </div>
+        </section>
 
-    <footer class="site-footer">
-      <div class="container footer-inner">
-        <div>
-          <p class="footer-brand">ESSVA Live Admin</p>
-          <p>Gestion de contenus, validation et modération.</p>
+        <section class="comments-section" id="comments">
+          <div class="comments-header">
+            <div>
+              <p class="section-tag">Modération</p>
+              <h2>Commentaires</h2>
+            </div>
+          </div>
+
+          <div class="admin-stats" aria-label="Statistiques d’administration">
+            <div class="stat-box">
+              <span>Abonnés</span>
+              <strong data-stat="followers">2,4M</strong>
+            </div>
+            <div class="stat-box">
+              <span>Commentaires</span>
+              <strong data-stat="comments">8,6M</strong>
+            </div>
+            <div class="stat-box">
+              <span>Vues</span>
+              <strong data-stat="views">96M</strong>
+            </div>
+            <div class="stat-box accent">
+              <span>Admin</span>
+              <strong>Connecté</strong>
+            </div>
+          </div>
+
+          <div id="admin-comment-list" class="comment-list" aria-live="polite"></div>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <div class="container footer-inner">
+          <div>
+            <p class="footer-brand">ESSVA Live Admin</p>
+            <p>Gestion de contenus, validation et modération.</p>
+          </div>
+          <div class="footer-links">
+            <a href="./index.html">Retour au site</a>
+            <a href="#dashboard">Dashboard</a>
+          </div>
         </div>
-        <div class="footer-links">
-          <a href="./index.html">Retour au site</a>
-          <a href="#dashboard">Dashboard</a>
-        </div>
-      </div>
-    </footer>
+      </footer>
+    </div>
 
     <script src="admin.js"></script>
   </body>

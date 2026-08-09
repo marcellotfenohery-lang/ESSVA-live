@@ -1,9 +1,33 @@
 const adminPendingList = document.getElementById('admin-pending-articles');
 const adminArticleForm = document.getElementById('admin-article-form');
 const adminCommentList = document.getElementById('admin-comment-list');
+const adminAuth = document.getElementById('admin-auth');
+const adminApp = document.getElementById('admin-app');
+const adminLoginForm = document.getElementById('admin-login-form');
+const adminPasswordInput = document.getElementById('admin-password');
+const adminLoginError = document.getElementById('admin-login-error');
+const adminLogoutBtn = document.getElementById('admin-logout-btn');
 const pendingStorageKey = 'essva-live-pending-articles';
 const publishedStorageKey = 'essva-live-published-articles';
 const commentStorageKey = 'essva-live-comments';
+const ADMIN_PASSWORD = 'ESSVA2026';
+
+async function readFileAsDataUrl(file) {
+  if (!(file instanceof File)) {
+    return String(file || '').trim();
+  }
+
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = function () {
+      resolve(String(reader.result || ''));
+    };
+    reader.onerror = function () {
+      reject(new Error('Impossible de lire la photo.'));
+    };
+    reader.readAsDataURL(file);
+  });
+}
 
 function readStorageValue(key, fallback) {
   try {
@@ -16,6 +40,16 @@ function readStorageValue(key, fallback) {
 
 function saveStorageValue(key, value) {
   localStorage.setItem(key, JSON.stringify(value));
+}
+
+function setAdminAccess(isAuthenticated) {
+  if (adminAuth) {
+    adminAuth.classList.toggle('hidden', isAuthenticated);
+  }
+
+  if (adminApp) {
+    adminApp.classList.toggle('hidden', !isAuthenticated);
+  }
 }
 
 function renderAdminPendingArticles() {
@@ -69,6 +103,14 @@ function renderAdminPendingArticles() {
     const actions = document.createElement('div');
     actions.className = 'pending-actions';
 
+    const downloadBtn = document.createElement('a');
+    downloadBtn.href = item.image;
+    downloadBtn.download = `${(item.title || 'essva-live').replace(/[^a-z0-9]+/gi, '-').toLowerCase()}.jpg`;
+    downloadBtn.className = 'download-btn';
+    downloadBtn.textContent = 'Télécharger';
+    downloadBtn.target = '_blank';
+    downloadBtn.rel = 'noopener';
+
     const acceptBtn = document.createElement('button');
     acceptBtn.type = 'button';
     acceptBtn.className = 'approve-btn';
@@ -110,6 +152,7 @@ function renderAdminPendingArticles() {
       renderAdminPendingArticles();
     });
 
+    actions.appendChild(downloadBtn);
     actions.appendChild(acceptBtn);
     actions.appendChild(rejectBtn);
 
@@ -127,14 +170,14 @@ function renderAdminPendingArticles() {
 }
 
 if (adminArticleForm) {
-  adminArticleForm.addEventListener('submit', function (event) {
+  adminArticleForm.addEventListener('submit', async function (event) {
     event.preventDefault();
 
     const formData = new FormData(adminArticleForm);
     const authorName = String(formData.get('authorName') || '').trim();
     const type = String(formData.get('articleType') || '').trim();
     const date = String(formData.get('articleDate') || '').trim();
-    const image = String(formData.get('articleImage') || '').trim();
+    const image = await readFileAsDataUrl(formData.get('articleImage'));
     const title = String(formData.get('articleTitle') || '').trim();
     const description = String(formData.get('articleDescription') || '').trim();
 
@@ -210,6 +253,41 @@ function renderAdminComments() {
   });
 }
 
+if (adminLoginForm) {
+  adminLoginForm.addEventListener('submit', function (event) {
+    event.preventDefault();
+
+    const password = String(adminPasswordInput ? adminPasswordInput.value : '').trim();
+    if (password === ADMIN_PASSWORD) {
+      sessionStorage.setItem('essva-admin-auth', 'true');
+      setAdminAccess(true);
+      if (adminLoginError) {
+        adminLoginError.hidden = true;
+      }
+      if (adminPasswordInput) {
+        adminPasswordInput.value = '';
+      }
+      return;
+    }
+
+    if (adminLoginError) {
+      adminLoginError.hidden = false;
+    }
+  });
+}
+
+if (adminLogoutBtn) {
+  adminLogoutBtn.addEventListener('click', function () {
+    sessionStorage.removeItem('essva-admin-auth');
+    setAdminAccess(false);
+    if (adminPasswordInput) {
+      adminPasswordInput.focus();
+    }
+  });
+}
+
+const isAuthenticated = sessionStorage.getItem('essva-admin-auth') === 'true';
+setAdminAccess(isAuthenticated);
 renderAdminPendingArticles();
 renderAdminComments();
 

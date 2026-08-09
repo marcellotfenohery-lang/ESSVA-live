@@ -67,12 +67,10 @@
 
         <div class="header-actions">
           <button class="search-btn" aria-label="Rechercher">Recherche</button>
-          <a class="admin-link-btn" href="./admin.html" aria-label="Accéder à l’espace administrateur">Admin</a>
           <button class="subscribe-btn" type="button" aria-label="S'abonner à ESSVA Live">
             <span class="bell-icon" aria-hidden="true">🔔</span>
             <span class="subscribe-label">Abonnez-vous</span>
           </button>
-          <button class="settings-btn" type="button" aria-label="Paramètres">⚙</button>
         </div>
       </div>
     </header>
@@ -269,8 +267,8 @@
               <input type="text" name="articleDate" placeholder="Ex : 8 août 2026" required />
             </label>
             <label class="full-width">
-              Image ou URL
-              <input type="url" name="articleImage" placeholder="https://..." required />
+              Ajouter une photo
+              <input type="file" name="articleImage" accept="image/*" capture="environment" required />
             </label>
             <label class="full-width">
               Titre

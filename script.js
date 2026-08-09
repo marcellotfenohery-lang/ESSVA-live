@@ -54,6 +54,23 @@ const feedSyncStorageKey = 'essva-live-last-sync';
 
 let deferredPrompt = null;
 
+async function readFileAsDataUrl(file) {
+  if (!(file instanceof File)) {
+    return String(file || '').trim();
+  }
+
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = function () {
+      resolve(String(reader.result || ''));
+    };
+    reader.onerror = function () {
+      reject(new Error('Impossible de lire la photo.'));
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
 function readStorageValue(key, fallback) {
   try {
     const value = JSON.parse(localStorage.getItem(key) || 'null');
@@ -114,14 +131,15 @@ if (openSubmissionBtn && publicArticleForm) {
 }
 
 if (publicArticleForm) {
-  publicArticleForm.addEventListener('submit', function (event) {
+  publicArticleForm.addEventListener('submit', async function (event) {
     event.preventDefault();
 
     const formData = new FormData(publicArticleForm);
     const authorName = String(formData.get('authorName') || '').trim();
     const type = String(formData.get('articleType') || '').trim();
     const date = String(formData.get('articleDate') || '').trim();
-    const image = String(formData.get('articleImage') || '').trim();
+    const imageFile = formData.get('articleImage');
+    const image = await readFileAsDataUrl(imageFile);
     const title = String(formData.get('articleTitle') || '').trim();
     const description = String(formData.get('articleDescription') || '').trim();
 
@@ -343,8 +361,8 @@ if (pendingList) {
               <input name="articleDate" type="text" value="${article.date}" required />
             </label>
             <label class="full-width">
-              Image
-              <input name="articleImage" type="url" value="${article.image}" required />
+              Ajouter une photo
+              <input name="articleImage" type="file" accept="image/*" capture="environment" required />
             </label>
             <label class="full-width">
               Titre
@@ -377,7 +395,7 @@ function entryForId(id) {
 }
 
 if (pendingList) {
-  pendingList.addEventListener('submit', function (event) {
+  pendingList.addEventListener('submit', async function (event) {
     const form = event.target.closest('.pending-edit-form');
     if (!form) return;
 
@@ -391,7 +409,7 @@ if (pendingList) {
     pendingArticles[articleIndex].author = String(formData.get('authorName') || '').trim();
     pendingArticles[articleIndex].type = String(formData.get('articleType') || '').trim();
     pendingArticles[articleIndex].date = String(formData.get('articleDate') || '').trim();
-    pendingArticles[articleIndex].image = String(formData.get('articleImage') || '').trim();
+    pendingArticles[articleIndex].image = await readFileAsDataUrl(formData.get('articleImage'));
     pendingArticles[articleIndex].title = String(formData.get('articleTitle') || '').trim();
     pendingArticles[articleIndex].description = String(formData.get('articleDescription') || '').trim();
 
