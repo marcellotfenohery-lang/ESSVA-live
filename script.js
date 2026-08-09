@@ -689,10 +689,31 @@ function syncInstallState() {
   }
 }
 
+function openInstalledApp() {
+  const url = window.location.href;
+  if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
+    try {
+      window.location.href = url;
+    } catch (error) {
+      // no-op fallback
+    }
+  }
+}
+
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () {
     navigator.serviceWorker.register('./sw.js').catch(() => undefined);
     syncInstallState();
+
+    const bootSequence = document.getElementById('boot-sequence');
+    if (bootSequence) {
+      window.setTimeout(() => {
+        bootSequence.classList.add('hidden');
+        document.body.classList.add('ready');
+      }, 1500);
+    } else {
+      document.body.classList.add('ready');
+    }
   });
 }
 
@@ -722,6 +743,7 @@ window.addEventListener('appinstalled', function () {
 if (appInstallButton) {
   appInstallButton.addEventListener('click', async function () {
     if (isAppInstalled()) {
+      openInstalledApp();
       if (appStatus) {
         appStatus.textContent = 'L’application est déjà ouverte';
       }
@@ -735,11 +757,18 @@ if (appInstallButton) {
       if (appStatus) {
         appStatus.textContent = 'Installer l’application';
       }
+      if (window.confirm('L’application n’a pas pu être installée automatiquement. Ouvrir la page web dans le navigateur ?')) {
+        openInstalledApp();
+      }
       return;
     }
 
     deferredPrompt.prompt();
-    await deferredPrompt.userChoice;
+    try {
+      await deferredPrompt.userChoice;
+    } catch (error) {
+      // ignore
+    }
     deferredPrompt = null;
     saveStorageValue(installStateKey, true);
     syncInstallState();
