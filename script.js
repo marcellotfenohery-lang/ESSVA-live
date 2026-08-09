@@ -79,14 +79,23 @@ async function readFileAsDataUrl(file) {
     return String(file || '').trim();
   }
 
+  // Limite de taille de l'image : 2 Mo maximum
+  if (file.size > 2 * 1024 * 1024) {
+   alert ("Image trop grande. Choisissez une image de moins de 2 Mo.");
+    return "";
+  }
+
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
+
     reader.onload = function () {
       resolve(String(reader.result || ''));
     };
+
     reader.onerror = function () {
       reject(new Error('Impossible de lire la photo.'));
     };
+
     reader.readAsDataURL(file);
   });
 }
