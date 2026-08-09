@@ -1,9 +1,32 @@
 const subscribeButton = document.querySelector('.subscribe-btn');
 const settingsButton = document.querySelector('.settings-btn');
-let subscriberCount = 2400000;
-let isSubscribed = false;
+const subscriptionStateKey = 'essva-live-subscription-state';
+const subscriberCountKey = 'essva-live-subscriber-count';
+const installStateKey = 'essva-live-install-state';
+let subscriberCount = Number(readStorageValue(subscriberCountKey, 2400000)) || 2400000;
+let isSubscribed = Boolean(readStorageValue(subscriptionStateKey, false));
+
+function syncSubscriptionState() {
+  if (subscribeButton) {
+    const label = subscribeButton.querySelector('.subscribe-label');
+    subscribeButton.classList.toggle('is-subscribed', isSubscribed);
+    if (label) {
+      label.textContent = isSubscribed ? 'Suivi' : 'Abonnez-vous';
+    }
+  }
+
+  const stat = document.querySelector('[data-stat="followers"]');
+  if (stat) {
+    stat.textContent = subscriberCount.toLocaleString();
+  }
+
+  saveStorageValue(subscriptionStateKey, isSubscribed);
+  saveStorageValue(subscriberCountKey, subscriberCount);
+}
 
 if (subscribeButton) {
+  syncSubscriptionState();
+
   subscribeButton.addEventListener('click', function () {
     const label = this.querySelector('.subscribe-label');
 
@@ -18,10 +41,7 @@ if (subscribeButton) {
       if (label) label.textContent = 'Abonnez-vous';
     }
 
-    const stat = document.querySelector('[data-stat="followers"]');
-    if (stat) {
-      stat.textContent = subscriberCount.toLocaleString();
-    }
+    syncSubscriptionState();
   });
 }
 
@@ -645,9 +665,34 @@ if (newsletterForm) {
   });
 }
 
+function isAppInstalled() {
+  return (
+    window.matchMedia('(display-mode: standalone)').matches ||
+    Boolean(window.navigator.standalone) ||
+    readStorageValue(installStateKey, false) === true
+  );
+}
+
+function syncInstallState() {
+  const installed = isAppInstalled();
+
+  if (appInstallButton) {
+    appInstallButton.textContent = installed ? 'Ouvrir' : 'Installer';
+  }
+
+  if (appStatus) {
+    appStatus.textContent = installed ? 'Ouvrir l’application' : 'Installer l’application';
+  }
+
+  if (installBanner) {
+    installBanner.hidden = !installed && !deferredPrompt;
+  }
+}
+
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () {
     navigator.serviceWorker.register('./sw.js').catch(() => undefined);
+    syncInstallState();
   });
 }
 
@@ -662,13 +707,33 @@ window.addEventListener('beforeinstallprompt', function (event) {
   if (appStatus) {
     appStatus.textContent = 'Installer l’application';
   }
+
+  if (appInstallButton) {
+    appInstallButton.textContent = 'Installer';
+  }
+});
+
+window.addEventListener('appinstalled', function () {
+  saveStorageValue(installStateKey, true);
+  deferredPrompt = null;
+  syncInstallState();
 });
 
 if (appInstallButton) {
   appInstallButton.addEventListener('click', async function () {
-    if (!deferredPrompt) {
+    if (isAppInstalled()) {
       if (appStatus) {
-        appStatus.textContent = 'L’application est déjà prête à être utilisée';
+        appStatus.textContent = 'L’application est déjà ouverte';
+      }
+      return;
+    }
+
+    if (!deferredPrompt) {
+      if (installBanner) {
+        installBanner.hidden = false;
+      }
+      if (appStatus) {
+        appStatus.textContent = 'Installer l’application';
       }
       return;
     }
@@ -676,11 +741,14 @@ if (appInstallButton) {
     deferredPrompt.prompt();
     await deferredPrompt.userChoice;
     deferredPrompt = null;
-
-    if (installBanner) {
-      installBanner.hidden = true;
-    }
+    saveStorageValue(installStateKey, true);
+    syncInstallState();
   });
+}
+
+if (isAppInstalled()) {
+  saveStorageValue(installStateKey, true);
+  syncInstallState();
 }
 
 window.addEventListener('online', function () {
