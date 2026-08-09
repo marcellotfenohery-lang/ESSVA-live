@@ -55,7 +55,7 @@ body.ready {
   position: absolute;
   inset: 0;
   background: linear-gradient(120deg, rgba(255, 255, 255, 0.06), transparent 38%, rgba(179, 45, 42, 0.16) 58%, transparent 100%);
-  animation: spotlight 1.5s ease-in-out forwards;
+  animation: spotlight 3.5s ease-in-out forwards;
 }
 
 .boot-logo-wrap {
@@ -66,7 +66,7 @@ body.ready {
   gap: 12px;
   text-align: center;
   transform: translateY(18px);
-  animation: logoReveal 1.5s cubic-bezier(0.19, 1, 0.22, 1) forwards;
+  animation: logoReveal 3.5s cubic-bezier(0.19, 1, 0.22, 1) forwards;
 }
 
 .boot-creator {
