@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="ESSVA Live logo">
+  <rect width="512" height="512" rx="120" fill="#111111"/>
+  <rect x="54" y="54" width="404" height="404" rx="90" fill="#d81f26"/>
+  <path d="M178 156h150c40 0 72 28 72 69 0 27-13 47-36 59 29 12 46 34 46 67 0 52-40 89-101 89H178V156zm54 46v79h63c27 0 42-16 42-40 0-24-15-39-42-39h-63zm0 124v92h77c30 0 49-18 49-46s-19-46-49-46h-77z" fill="#ffffff"/>
+</svg>

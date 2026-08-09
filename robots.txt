@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://www.essva-live.com/sitemap.xml
+Host: www.essva-live.com
